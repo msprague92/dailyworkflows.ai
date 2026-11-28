@@ -21,32 +21,35 @@
 
 <main id="main" class="doc">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective November 10, 2026. Workflow AI Solutions LLC ("Workflow AI", "we"), 8692 Windsor Hill Boulevard, North Charleston, SC 29420.</p>
+<p class="meta">Effective November 27, 2026 (replaces the version of November 10, 2026). Workflow AI Solutions LLC ("Workflow AI", "we"), 8692 Windsor Hill Boulevard, North Charleston, SC 29420.</p>
 
 <h2>The short version</h2>
-<p>Workflow AI is software that runs on your dealership's own computer. Your inventory, the listings it writes and the photos it saves stay on that computer. Our server sees only what it needs to keep your license working. We do not sell data and we do not run advertising.</p>
+<p>Workflow AI is software that runs on your dealership's own computer. Your inventory, the listings it writes and the photos it saves stay on that computer. Our server sees only what it needs to keep your license working and, if you switch on the optional Marketplace posting feature, what it needs to run it safely (below). We do not sell data and we do not run advertising.</p>
 
 <h2>What we collect, and why</h2>
 <ul>
   <li><strong>At checkout</strong> (handled by Stripe): the dealership's name and website, the buyer's name and email, and payment details. Stripe processes the payment; we never see card numbers. We keep the dealership name, website and contact email to issue the license and to support you.</li>
   <li><strong>From the software, each night</strong>: your license code, the software version, the number of vehicles listed, and the time of the check-in. This keeps the license active, tells us if an installation has stopped running, and lets us see when a lot has outgrown its plan.</li>
+  <li><strong>If you switch on Marketplace posting</strong> (optional, off by default): the numeric ID of the Facebook account you connected, an installation ID and a coded access credential (we keep only a one-way hash of it), and for each vehicle posted its VIN, the date and the outcome. This lets us keep one VIN from being posted twice on the same account and keep the daily limit. We never receive your Facebook password or your signed-in session.</li>
+  <li><strong>If the automatic listing check is enabled</strong>: the text of your Marketplace listing pages, passed through our server to OpenAI to read the price, mileage and status shown there. We do not keep that text after the check.</li>
   <li><strong>When you write to us</strong>: your email and whatever you send to support@dailyworkflows.ai.</li>
   <li><strong>On this website</strong>: standard web-server logs (IP address, pages requested, browser type) kept by our hosting provider, GitHub Pages. We do not set tracking cookies or use analytics scripts.</li>
 </ul>
 
 <h2>What stays on your computer</h2>
-<p>Everything about your vehicles: the pages read from your website, the listing text, the photos, the posting plan, the nightly logs and the status page. None of it is uploaded to us. If you cancel, you can simply delete the folder.</p>
+<p>Everything about your vehicles: the pages read from your website, the listing text, the photos, the posting plan, the nightly logs and the status page. None of it is uploaded to us, apart from the posting records and listing-page text described above. If you use Marketplace posting, the Chrome profile holding your Facebook sign-in, and the records and screenshots the feature keeps of what it saw and did, also stay on your computer. If you cancel, you can simply delete the folder.</p>
 
 <h2>Who we share with</h2>
 <ul>
   <li><strong>Stripe</strong> — payments, invoices and your billing portal. <a href="https://stripe.com/privacy">Stripe's privacy policy</a>.</li>
-  <li><strong>Supabase</strong> — hosts our license server and its small database (license codes, check-ins). Data is stored in the United States.</li>
+  <li><strong>Supabase</strong> — hosts our license server and its small database (license codes, check-ins and, if posting is on, posting records). Data is stored in the United States.</li>
   <li><strong>Microsoft 365</strong> — our email.</li>
+  <li><strong>OpenAI</strong> — only if the automatic listing check is enabled: reads the text of your Marketplace listing pages. <a href="https://openai.com/policies/privacy-policy">OpenAI's privacy policy</a>.</li>
 </ul>
 <p>We share data with no one else, except where the law requires it.</p>
 
 <h2>How long we keep it</h2>
-<p>License and check-in records are kept while your subscription is active and for 12 months after it ends, then deleted. Billing records are kept as long as tax and accounting law requires. Support emails are kept for two years.</p>
+<p>License, check-in and posting records are kept while your subscription is active and for 12 months after it ends, then deleted. Billing records are kept as long as tax and accounting law requires. Support emails are kept for two years.</p>
 
 <h2>Your choices</h2>
 <p>You can ask us at any time what we hold about your dealership, ask us to correct it, or ask us to delete it once your subscription has ended. Write to <a href="mailto:support@dailyworkflows.ai">support@dailyworkflows.ai</a>. You can cancel a subscription from the Stripe billing portal linked in your receipts.</p>
