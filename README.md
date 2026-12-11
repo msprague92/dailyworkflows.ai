@@ -15,7 +15,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
 - `/terms.html` and `/privacy.html` — draft factual updates for the connected product; review alongside the product before production publication.
 
-`assets/redesign.css` uses the app’s Night Shift palette and existing local fonts/wordmark. Motion respects reduced-motion preferences and has a pause control. The sample product interface and walkthrough are illustrative, not live dealer data.
+`assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. Motion respects reduced-motion preferences and has a pause control. The sample product interface and walkthrough are illustrative, not live dealer data.
 
 ## Commerce and release handoff
 
