@@ -10,12 +10,12 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 - `/` — parent company, designed to grow into multiple industries.
 - `/automotive.html` — automotive industry entry.
-- `/marketplace-autopilot.html` — product, walkthrough, plans, and all six existing Stripe links.
+- `/marketplace-autopilot.html` — product capabilities, plans, and all six existing Stripe links.
 - `/download.html` — current welcome-email installer handoff.
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
 - `/terms.html` and `/privacy.html` — draft factual updates for the connected product; review alongside the product before production publication.
 
-`assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. Motion respects reduced-motion preferences and has a pause control. The sample product interface and walkthrough are illustrative, not live dealer data.
+`assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. The design uses restrained typography, simple sections, and no continuous animation. The site uses plain product descriptions and does not display simulated application data.
 
 ## Commerce and release handoff
 
@@ -31,4 +31,4 @@ Before production publication, reconcile the approved customer installer, onboar
 
 ## Validation performed
 
-All seven pages were checked in desktop and mobile browser viewports. Monthly/yearly amounts and checkout destinations, plan-count boundaries, mobile navigation, and mouse/keyboard walkthrough controls were exercised. Local pages, assets, and anchor targets were checked, and JavaScript syntax plus `git diff --check` passed. No checkout was completed and no backend state was changed.
+All seven pages were checked in desktop and mobile browser viewports. Monthly/yearly amounts and checkout destinations, mobile navigation, and download handoff were exercised. Local pages, assets, and anchor targets were checked, and JavaScript syntax plus `git diff --check` passed. No checkout was completed and no backend state was changed.
