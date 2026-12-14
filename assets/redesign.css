@@ -68,6 +68,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .capability-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 58px}
 .capability-list article{padding:22px 0;border-top:1px solid var(--line)}
 .capability-list p{margin-top:10px;color:var(--muted);max-width:500px}
+.app-preview-section{background:var(--canvas)}
+.app-preview-figure{margin:0}
+.app-preview-image-link{display:block;border:1px solid #363636;border-radius:7px;overflow:hidden;background:var(--canvas)}
+.app-preview-image-link:focus-visible{outline-offset:5px}
+.app-preview-image-link img{display:block;width:100%;height:auto}
+.app-preview-figure figcaption{margin-top:12px;color:var(--muted);font-size:.8125rem;line-height:1.6}
+.app-preview-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:30px}
+.app-preview-notes h3{font-size:1.125rem}
+.app-preview-notes p{font-size:.9375rem;color:var(--muted);margin-top:10px}
 .start-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:0;padding:0;list-style:none;counter-reset:steps}
 .start-steps li{counter-increment:steps;padding-top:20px;border-top:1px solid #363636}
 .start-steps h3{font-size:1.125rem}
@@ -189,6 +198,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
   .two-column>p,.two-column>div>p:first-child{margin-top:0}
   .capability-list{gap:6px 32px}
   .start-steps{grid-template-columns:1fr;gap:24px}
+  .app-preview-notes{grid-template-columns:1fr;gap:24px}
   .start-steps p{max-width:600px}
   .plan-tools{align-items:flex-start;flex-direction:column;gap:14px}
   .plan-grid{grid-template-columns:1fr;gap:18px}
