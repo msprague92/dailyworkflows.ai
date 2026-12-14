@@ -220,3 +220,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
   .doc h1{font-size:1.875rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Appointment callback form. */
+.appointment-layout{display:grid;grid-template-columns:minmax(0,620px) minmax(220px,1fr);gap:90px;align-items:start}
+.appointment-section [hidden]{display:none!important}
+.appointment-form h2,.appointment-success h2{font-size:1.5rem}
+.appointment-intro{margin-top:10px;color:var(--muted);font-size:.9375rem}
+.appointment-form fieldset{border:0;padding:0;margin:28px 0 0;min-width:0}
+.appointment-field+.appointment-field{margin-top:22px}
+.appointment-field label{display:block;font-size:1rem;font-weight:500;margin-bottom:8px}
+.appointment-field input{display:block;width:100%;min-height:48px;padding:11px 13px;border:1px solid #484848;border-radius:5px;background:var(--canvas);color:var(--text);font-size:1rem;line-height:1.5}
+.appointment-field input:focus{border-color:var(--brand)}
+.appointment-field input:disabled{opacity:.7}
+.appointment-consent{margin:24px 0;color:var(--muted);font-size:.9375rem;line-height:1.7}
+.appointment-form .button:disabled{opacity:.6;cursor:not-allowed}
+.appointment-status{margin-top:18px;color:var(--muted);font-size:.9375rem;line-height:1.7}
+.appointment-status:empty{display:none}
+.appointment-status[data-state=error]{color:#e2a69a}
+.appointment-retry{display:inline-block;margin-top:12px;padding:0;border:0;background:transparent;color:var(--text);text-decoration:underline;text-underline-offset:4px}
+.appointment-help{border-left:1px solid var(--line);padding-left:30px}
+.appointment-help h2{font-size:1.25rem}
+.appointment-help p{margin-top:14px;color:var(--muted);font-size:.9375rem}
+.appointment-help .text-link{margin-top:18px}
+.appointment-success p{margin-top:18px;color:var(--muted);max-width:520px}
+.appointment-success .text-link{margin-top:24px}
+.appointment-noscript{margin-top:22px;color:var(--muted)}
+@media(max-width:800px){.appointment-layout{grid-template-columns:1fr;gap:38px}.appointment-help{border-left:0;border-top:1px solid var(--line);padding:28px 0 0;max-width:620px}}
+@media(max-width:480px){.appointment-form .button{width:100%}.appointment-form h2,.appointment-success h2{font-size:1.375rem}}
