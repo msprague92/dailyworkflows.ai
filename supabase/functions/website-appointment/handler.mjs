@@ -1,0 +1,243 @@
+const ORIGINS = new Set(['https://dailyworkflows.ai', 'https://www.dailyworkflows.ai']);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const CONTROL = /[\u0000-\u001f\u007f]/;
+const REQUEST_BYTES = 8 * 1024;
+const RESPONSE_BYTES = 16 * 1024;
+const TIMEOUT_MS = 10_000;
+const RECIPIENT = 'support@dailyworkflows.ai';
+const SUBJECT = '[Workflow AI] Appointment request';
+const FIELDS = ['requestId', 'dealershipName', 'phone', 'email', 'website'];
+const encoder = new TextEncoder();
+
+const messages = {
+  400: 'Please check your dealership name, phone number, and email, then try again.',
+  403: 'Please submit your request from dailyworkflows.ai.',
+  405: 'Please use the appointment form to send your request.',
+  409: 'This request has changed. Please refresh the page and try again.',
+  429: 'Too many requests. Please wait before trying again, or call (843) 826-9662.',
+  503: "We couldn't send your request just now. Please try again, or call (843) 826-9662.",
+};
+
+class RequestError extends Error {
+  constructor(status) {
+    super('Appointment request failed');
+    this.status = status;
+  }
+}
+
+function response(origin, status, body) {
+  const headers = {
+    'cache-control': 'no-store',
+    'content-type': 'application/json; charset=utf-8',
+    'x-content-type-options': 'nosniff',
+    vary: 'Origin',
+  };
+  if (ORIGINS.has(origin)) {
+    headers['access-control-allow-origin'] = origin;
+    headers['access-control-allow-methods'] = 'POST, OPTIONS';
+    headers['access-control-allow-headers'] = 'authorization, apikey, content-type, x-client-info';
+  }
+  if (status === 405) headers.allow = 'POST, OPTIONS';
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
+}
+
+async function readJson(message, limit, signal) {
+  const declared = message.headers.get('content-length');
+  if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > limit)) throw new Error('Invalid size');
+  if (!message.body) throw new Error('Missing body');
+  if (signal.aborted) throw new Error('Request ended');
+  const reader = message.body.getReader();
+  let onAbort;
+  const aborted = new Promise((_, reject) => {
+    onAbort = () => reject(new Error('Request ended'));
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+  const chunks = [];
+  let length = 0;
+  try {
+    for (;;) {
+      const part = await Promise.race([reader.read(), aborted]);
+      if (part.done) break;
+      if (!(part.value instanceof Uint8Array)) throw new Error('Invalid body');
+      length += part.value.byteLength;
+      if (length > limit) throw new Error('Invalid size');
+      chunks.push(part.value);
+    }
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+    void reader.cancel().catch(() => {});
+    try { reader.releaseLock(); } catch { /* A pending read will settle after cancellation. */ }
+  }
+}
+
+function validEmail(value) {
+  if (value.length > 254 || CONTROL.test(value) || /\s/.test(value)) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2 || !parts[0] || parts[0].length > 64
+      || !/^[A-Za-z0-9.!#$%&'*+/=?^_\x60{|}~-]+$/.test(parts[0])
+      || parts[0].startsWith('.') || parts[0].endsWith('.') || parts[0].includes('..')) return false;
+  const labels = parts[1].split('.');
+  return labels.length >= 2 && labels.every(label => label.length <= 63
+    && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label));
+}
+
+function validateInput(value) {
+  if (!value || Array.isArray(value) || typeof value !== 'object'
+      || Object.keys(value).length !== FIELDS.length || !FIELDS.every(field => Object.hasOwn(value, field))
+      || !FIELDS.every(field => typeof value[field] === 'string')
+      || !UUID.test(value.requestId) || value.website !== '') throw new RequestError(400);
+  const input = {
+    requestId: value.requestId.toLowerCase(),
+    dealershipName: value.dealershipName.trim(),
+    phone: value.phone.trim(),
+    email: value.email.trim(),
+  };
+  const digits = input.phone.replace(/\D/g, '').length;
+  if (!input.dealershipName || [...input.dealershipName].length > 120 || CONTROL.test(value.dealershipName)
+      || !input.phone || input.phone.length > 40 || CONTROL.test(value.phone)
+      || !/^\+?(?=[0-9(). -]*\d)[0-9(). -]+(?: *(?:x|ext\.?) *[0-9]+)?$/i.test(input.phone)
+      || digits < 7 || digits > 20
+      || CONTROL.test(value.email) || !validEmail(input.email)) throw new RequestError(400);
+  return input;
+}
+
+function databaseConfig(env) {
+  const url = new URL(env.SUPABASE_URL);
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
+      || !['', '/'].includes(url.pathname) || typeof key !== 'string' || !/^[\x21-\x7e]{1,8192}$/.test(key)) {
+    throw new Error('Database configuration unavailable');
+  }
+  return { base: url.origin + '/rest/v1/', key };
+}
+
+function forwardedIp(request) {
+  const raw = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
+  if (!raw || raw.length > 64) return 'unknown';
+  if (/^[0-9.]+$/.test(raw)) {
+    const parts = raw.split('.');
+    if (parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255)) {
+      return parts.map(Number).join('.');
+    }
+  } else if (/^[a-f0-9:.]+$/i.test(raw) && raw.includes(':')) {
+    try { return new URL('http://[' + raw + ']/').hostname.toLowerCase().replace(/^\[|\]$/g, ''); }
+    catch { /* Unknown addresses share the fixed fallback bucket. */ }
+  }
+  return 'unknown';
+}
+
+async function networkHash(request, key, cryptoImpl) {
+  const signingKey = await cryptoImpl.subtle.importKey('raw', encoder.encode(key),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signed = await cryptoImpl.subtle.sign('HMAC', signingKey, encoder.encode(forwardedIp(request)));
+  return [...new Uint8Array(signed)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** The platform validates the caller JWT; this handler accepts only the public website origins. */
+export function createAppointmentHandler({
+  env = {}, fetchImpl = globalThis.fetch, now = () => new Date(), cryptoImpl = globalThis.crypto,
+  log = () => {},
+} = {}) {
+  async function fetchJson(url, init) {
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    const upstream = await fetchImpl(url, { ...init, signal, redirect: 'error' });
+    if (upstream.redirected || upstream.url && upstream.url !== url) throw new Error('Unexpected destination');
+    const body = await readJson(upstream, RESPONSE_BYTES, signal);
+    return { upstream, body };
+  }
+
+  return async request => {
+    const origin = request.headers.get('origin') ?? '';
+    let stage = 'validation';
+    let persisted = false;
+    try {
+      if (!ORIGINS.has(origin)) throw new RequestError(403);
+      if (request.method === 'OPTIONS') {
+        const method = request.headers.get('access-control-request-method');
+        if (method && method !== 'POST') throw new RequestError(405);
+        return response(origin, 204);
+      }
+      if (request.method !== 'POST') throw new RequestError(405);
+      if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+        throw new RequestError(400);
+      }
+      let input;
+      try {
+        const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]);
+        input = validateInput(await readJson(request, REQUEST_BYTES, signal));
+      } catch { throw new RequestError(400); }
+      const database = databaseConfig(env);
+      const headers = { apikey: database.key, authorization: 'Bearer ' + database.key, 'content-type': 'application/json' };
+      stage = 'persistence';
+      const stored = await fetchJson(database.base + 'rpc/submit_website_appointment', {
+        method: 'POST', headers, body: JSON.stringify({
+          p_request_id: input.requestId,
+          p_dealership_name: input.dealershipName,
+          p_phone: input.phone,
+          p_email: input.email,
+          p_network_hash: await networkHash(request, database.key, cryptoImpl),
+        }),
+      });
+      if (!stored.upstream.ok) {
+        if (stored.body?.message === 'rate_limited') throw new RequestError(429);
+        if (stored.body?.message === 'request_conflict') throw new RequestError(409);
+        throw new Error('Persistence unavailable');
+      }
+      if (stored.body?.request_id !== input.requestId || typeof stored.body?.notification_sent !== 'boolean') {
+        throw new Error('Persistence unconfirmed');
+      }
+      persisted = true;
+      if (stored.body.notification_sent) return response(origin, 200, { ok: true });
+
+      stage = 'notification_configuration';
+      const mailKey = env.WFA_SUPPORT_RESEND_API_KEY || env.RESEND_API_KEY;
+      const from = env.ALERT_EMAIL_FROM || 'Workflow AI <alerts@dailyworkflows.ai>';
+      if (typeof mailKey !== 'string' || !/^[\x21-\x7e]{1,8192}$/.test(mailKey)
+          || typeof from !== 'string' || from.length > 320 || CONTROL.test(from)) throw new Error('Sender unavailable');
+      stage = 'notification';
+      const sent = await fetchJson('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer ' + mailKey,
+          'content-type': 'application/json',
+          'Idempotency-Key': 'website-appointment-' + input.requestId,
+        },
+        body: JSON.stringify({
+          from, to: [RECIPIENT], subject: SUBJECT, reply_to: input.email,
+          text: 'Appointment and pricing request\n\nDealership name: ' + input.dealershipName
+            + '\nPhone number: ' + input.phone + '\nEmail: ' + input.email + '\n',
+        }),
+      });
+      if (!sent.upstream.ok || typeof sent.body?.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(sent.body.id)) {
+        throw new Error('Delivery unconfirmed');
+      }
+      const sentAt = now().toISOString();
+      stage = 'notification_receipt';
+      const marked = await fetchJson(database.base + 'website_appointment_requests?request_id=eq.' + input.requestId
+        + '&select=request_id,notification_sent_at,notification_id', {
+        method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' },
+        body: JSON.stringify({ notification_sent_at: sentAt, notification_id: sent.body.id }),
+      });
+      const receipt = Array.isArray(marked.body) && marked.body.length === 1 ? marked.body[0] : null;
+      if (!marked.upstream.ok || receipt?.request_id !== input.requestId || receipt.notification_id !== sent.body.id
+          || typeof receipt.notification_sent_at !== 'string' || !Number.isFinite(Date.parse(receipt.notification_sent_at))) {
+        throw new Error('Delivery record unconfirmed');
+      }
+      return response(origin, 200, { ok: true });
+    } catch (error) {
+      const status = error instanceof RequestError ? error.status : 503;
+      if (status === 503) {
+        try { log({ event: 'website_appointment_failed', stage, status }); } catch { /* Logging never changes the response. */ }
+        if (persisted) return response(origin, 202, { ok: true });
+      }
+      return response(origin, status, { ok: false, message: messages[status] });
+    }
+  };
+}

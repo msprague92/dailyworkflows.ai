@@ -11,6 +11,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 - `/` — parent company, designed to grow into multiple industries.
 - `/automotive.html` — automotive industry entry.
 - `/marketplace-autopilot.html` — product capabilities, the current app preview, and appointment/pricing contact links.
+- `/appointment.html` — dealership name, phone, and email callback request form.
 - `/download.html` — current welcome-email installer handoff.
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
 - `/terms.html` and `/privacy.html` — service and privacy information for the connected product.
@@ -19,7 +20,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 ## Commerce and release handoff
 
-Pricing is handled through direct contact at (843) 826-9662. The Appointments & pricing section also offers an email link to request an appointment. The website does not publish plan tiers, prices, inventory caps, billing toggles, or online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
+Pricing is handled through direct contact at (843) 826-9662. The Appointments & pricing section also links to the callback request form. The website does not publish plan tiers, prices, inventory caps, billing toggles, or online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
 
 Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors contact Workflow AI for pricing and subscription setup. Existing customers retain the welcome-email installer and support paths.
 
@@ -29,6 +30,18 @@ After a release owner verifies a compatible Windows setup executable, set `insta
 
 Before production publication, reconcile the approved customer installer, onboarding readiness and delivery, Stripe's older listing-preparation product description, and the factual terms/privacy updates. The existing separate website PR #3 contains an older optional-pilot proposal; this draft reflects the newer full workflow and should be reconciled with that PR rather than blindly merged together.
 
-## Validation performed
+## Appointment requests
 
-Validation covers all seven pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, and the existing customer download handoff. Confirm no plan cards, tier prices, billing toggles, or Stripe purchase links remain. Run JavaScript syntax and `git diff --check` before publishing. No backend state is changed by the website.
+The form posts to the separate Supabase `website-appointment` function. Requests are saved in `public.website_appointment_requests`. A confirmed saved request is accepted even if email is unavailable; notification state stays pending. When Resend is configured, the function also sends to `support@dailyworkflows.ai`. Retries reuse a request ID and Resend idempotency key.
+
+View new requests in the project's Table Editor under `website_appointment_requests`. Email alerts are not configured at initial publication: the live check found no usable sender credentials. Check the request table for follow-up until email delivery is connected. Previously saved requests can be retried with the same request IDs after configuration.
+
+The table has RLS enabled, no anonymous/authenticated access, and a service-only intake RPC that checks global, network, and email rate limits. Request content is validated, website origins are restricted, and raw IP addresses are not stored. The public configuration contains only the endpoint and legacy anon JWT required by the function gateway; service and email keys remain server-side.
+
+Apply the checked-in migration before deploying `supabase/functions/website-appointment/index.ts` with JWT verification enabled. The function uses `WFA_SUPPORT_RESEND_API_KEY` (or `RESEND_API_KEY`), the existing `ALERT_EMAIL_FROM` sender or `Workflow AI <alerts@dailyworkflows.ai>`, and the server-provided Supabase credentials. It does not modify licensing functions or existing customer records.
+
+Run `node --test tests/appointment-frontend.test.mjs supabase/functions/website-appointment/handler.test.mjs` for transport, validation, delivery, and retry checks. Use clearly labeled example data for any live submission verification.
+
+## Validation
+
+Validation covers all eight pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, form success/failure states, and the existing customer download handoff. Confirm no plan cards, tier prices, billing toggles, or Stripe purchase links remain. Run JavaScript syntax and `git diff --check` before publishing. Appointment submissions write only to the dedicated request table.
