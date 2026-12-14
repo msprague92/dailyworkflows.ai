@@ -13,7 +13,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 - `/marketplace-autopilot.html` — product capabilities, plans, and all six existing Stripe links.
 - `/download.html` — current welcome-email installer handoff.
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
-- `/terms.html` and `/privacy.html` — draft factual updates for the connected product; review alongside the product before production publication.
+- `/terms.html` and `/privacy.html` — service and privacy information for the connected product.
 
 `assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. The design uses restrained typography, simple sections, and no continuous animation. The site uses plain product descriptions and does not display simulated application data.
 
@@ -21,7 +21,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 The existing monthly prices are $1,200 / $1,600 / $2,400 per location, for inventory caps of 50 / 150 / 500. Yearly totals are $12,000 / $16,000 / $24,000. Preserve the six Stripe payment-link IDs and verify checkout when changing a plan.
 
-Current purchase confirmation promises an access code and installer instructions by email within one business day. This draft does not add automatic provisioning, send customer email, or change Stripe configuration. Checkout still points to the currently published legal pages until the website update is deployed.
+Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. The six standard checkout links are preserved. Custom pricing is handled by phone at (843) 826-9662.
 
 The public Supabase release feed was inspected on December 11, 2026 and still advertised legacy version 0.7.2. It is deliberately not used as the Marketplace Autopilot installer.
 
