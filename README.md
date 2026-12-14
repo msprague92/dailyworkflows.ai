@@ -10,18 +10,18 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 - `/` — parent company, designed to grow into multiple industries.
 - `/automotive.html` — automotive industry entry.
-- `/marketplace-autopilot.html` — product capabilities, plans, and all six existing Stripe links.
+- `/marketplace-autopilot.html` — product capabilities, the current app preview, and appointment/pricing contact links.
 - `/download.html` — current welcome-email installer handoff.
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
 - `/terms.html` and `/privacy.html` — service and privacy information for the connected product.
 
-`assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. The design uses restrained typography, simple sections, and no continuous animation. The site uses plain product descriptions and does not display simulated application data.
+`assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. The design uses restrained typography, simple sections, and no continuous animation. The site uses plain product descriptions. The app preview shows the current installed interface with clearly labeled example dealership data.
 
 ## Commerce and release handoff
 
-The existing monthly prices are $1,200 / $1,600 / $2,400 per location, for inventory caps of 50 / 150 / 500. Yearly totals are $12,000 / $16,000 / $24,000. Preserve the six Stripe payment-link IDs and verify checkout when changing a plan.
+Pricing is handled through direct contact at (843) 826-9662. The Appointments & pricing section also offers an email link to request an appointment. The website does not publish plan tiers, prices, inventory caps, billing toggles, or online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
 
-Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. The six standard checkout links are preserved. Custom pricing is handled by phone at (843) 826-9662.
+Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors contact Workflow AI for pricing and subscription setup. Existing customers retain the welcome-email installer and support paths.
 
 The public Supabase release feed was inspected on December 11, 2026 and still advertised legacy version 0.7.2. It is deliberately not used as the Marketplace Autopilot installer.
 
@@ -31,4 +31,4 @@ Before production publication, reconcile the approved customer installer, onboar
 
 ## Validation performed
 
-All seven pages were checked in desktop and mobile browser viewports. Monthly/yearly amounts and checkout destinations, mobile navigation, and download handoff were exercised. Local pages, assets, and anchor targets were checked, and JavaScript syntax plus `git diff --check` passed. No checkout was completed and no backend state was changed.
+Validation covers all seven pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, and the existing customer download handoff. Confirm no plan cards, tier prices, billing toggles, or Stripe purchase links remain. Run JavaScript syntax and `git diff --check` before publishing. No backend state is changed by the website.
