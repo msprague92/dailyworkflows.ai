@@ -20,7 +20,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 ## Commerce and release handoff
 
-Pricing is handled through direct contact at (843) 826-9662. The Appointments & pricing section also links to the callback request form. The website does not publish plan tiers, prices, inventory caps, billing toggles, or online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
+Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. The website does not publish the owner's phone number, plan tiers, prices, inventory caps, billing toggles, or online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
 
 Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors contact Workflow AI for pricing and subscription setup. Existing customers retain the welcome-email installer and support paths.
 

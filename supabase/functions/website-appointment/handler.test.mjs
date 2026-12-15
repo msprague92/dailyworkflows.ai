@@ -210,6 +210,7 @@ test('only confirmed persistence accepts a request; optional email failures keep
     const output = await result.text();
     assert.doesNotMatch(output, /private|fixture|Example Motors|owner@example|203\.0\.113/);
     assert.equal(JSON.parse(output).ok, !persistenceFailed);
+    if (persistenceFailed) assert.match(JSON.parse(output).message, /email support@dailyworkflows\.ai/);
     assert.deepEqual(Object.keys(f.logs[0]).sort(), ['event', 'stage', 'status']);
     if (persistenceFailed) assert.equal(f.calls.length, 1);
     else {
@@ -226,7 +227,9 @@ test('rate and conflicting replay errors return friendly 429/409 without sending
     assert.equal(result.status, status);
     assert.equal(result.headers.get('access-control-allow-origin'), ORIGIN);
     assert.equal(f.calls.length, 1);
-    assert.doesNotMatch(await result.text(), /private|rate_limited|request_conflict/);
+    const output = await result.text();
+    assert.doesNotMatch(output, /private|rate_limited|request_conflict/);
+    if (status === 429) assert.match(JSON.parse(output).message, /email support@dailyworkflows\.ai/);
   }
   const f = fixture();
   assert.equal((await f.call()).status, 200);
