@@ -6,6 +6,13 @@ const RESPONSE_BYTES = 16 * 1024;
 const TIMEOUT_MS = 10_000;
 const RECIPIENT = 'support@dailyworkflows.ai';
 const SUBJECT = '[Workflow AI] Appointment request';
+const CONFIRMATION_SUBJECT = 'We received your appointment request | Workflow AI';
+const CONFIRMATION_TEXT = "Thank you for requesting an appointment with Workflow AI.\n\n"
+  + "We've received your request. Our team will contact you to discuss Marketplace Autopilot, answer your questions, "
+  + "and walk through pricing and available appointment times.\n\n"
+  + "Your appointment will be scheduled when we confirm a time with you.\n\n"
+  + "If you have any questions or need to update your details, reply to this email or contact support@dailyworkflows.ai.\n\n"
+  + "Workflow AI\nhttps://dailyworkflows.ai\n";
 const FIELDS = ['requestId', 'dealershipName', 'phone', 'email', 'website'];
 const encoder = new TextEncoder();
 
@@ -190,47 +197,69 @@ export function createAppointmentHandler({
         if (stored.body?.message === 'request_conflict') throw new RequestError(409);
         throw new Error('Persistence unavailable');
       }
-      if (stored.body?.request_id !== input.requestId || typeof stored.body?.notification_sent !== 'boolean') {
+      if (stored.body?.request_id !== input.requestId || typeof stored.body?.notification_sent !== 'boolean'
+          || typeof stored.body?.confirmation_required !== 'boolean' || typeof stored.body?.confirmation_sent !== 'boolean') {
         throw new Error('Persistence unconfirmed');
       }
       persisted = true;
-      if (stored.body.notification_sent) return response(origin, 200, { ok: true });
+      const deliveries = [];
+      if (!stored.body.notification_sent) deliveries.push({
+        kind: 'notification', idempotencyKey: 'website-appointment-' + input.requestId,
+        payload: {
+          to: [RECIPIENT], subject: SUBJECT, reply_to: input.email,
+          text: 'Appointment and pricing request\n\nDealership name: ' + input.dealershipName
+            + '\nPhone number: ' + input.phone + '\nEmail: ' + input.email + '\n',
+        },
+      });
+      if (stored.body.confirmation_required && !stored.body.confirmation_sent) deliveries.push({
+        kind: 'confirmation', idempotencyKey: 'website-appointment-confirmation-' + input.requestId,
+        payload: {
+          to: [input.email.toLowerCase()], subject: CONFIRMATION_SUBJECT, reply_to: RECIPIENT,
+          text: CONFIRMATION_TEXT,
+        },
+      });
+      if (deliveries.length === 0) return response(origin, 200, { ok: true });
 
       stage = 'notification_configuration';
       const mailKey = env.WFA_SUPPORT_RESEND_API_KEY || env.RESEND_API_KEY;
       const from = env.ALERT_EMAIL_FROM || 'Workflow AI <alerts@dailyworkflows.ai>';
       if (typeof mailKey !== 'string' || !/^[\x21-\x7e]{1,8192}$/.test(mailKey)
           || typeof from !== 'string' || from.length > 320 || CONTROL.test(from)) throw new Error('Sender unavailable');
-      stage = 'notification';
-      const sent = await fetchJson('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer ' + mailKey,
-          'content-type': 'application/json',
-          'Idempotency-Key': 'website-appointment-' + input.requestId,
-        },
-        body: JSON.stringify({
-          from, to: [RECIPIENT], subject: SUBJECT, reply_to: input.email,
-          text: 'Appointment and pricing request\n\nDealership name: ' + input.dealershipName
-            + '\nPhone number: ' + input.phone + '\nEmail: ' + input.email + '\n',
-        }),
-      });
-      if (!sent.upstream.ok || typeof sent.body?.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(sent.body.id)) {
-        throw new Error('Delivery unconfirmed');
-      }
-      const sentAt = now().toISOString();
-      stage = 'notification_receipt';
-      const marked = await fetchJson(database.base + 'website_appointment_requests?request_id=eq.' + input.requestId
-        + '&select=request_id,notification_sent_at,notification_id', {
-        method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' },
-        body: JSON.stringify({ notification_sent_at: sentAt, notification_id: sent.body.id }),
-      });
-      const receipt = Array.isArray(marked.body) && marked.body.length === 1 ? marked.body[0] : null;
-      if (!marked.upstream.ok || receipt?.request_id !== input.requestId || receipt.notification_id !== sent.body.id
-          || typeof receipt.notification_sent_at !== 'string' || !Number.isFinite(Date.parse(receipt.notification_sent_at))) {
-        throw new Error('Delivery record unconfirmed');
-      }
-      return response(origin, 200, { ok: true });
+      // Each recipient has its own receipt and provider key. One failure never blocks the other email.
+      const completed = await Promise.all(deliveries.map(async ({ kind, idempotencyKey, payload }) => {
+        let deliveryStage = kind;
+        try {
+          const sent = await fetchJson('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              authorization: 'Bearer ' + mailKey,
+              'content-type': 'application/json',
+              'Idempotency-Key': idempotencyKey,
+            },
+            body: JSON.stringify({ from, ...payload }),
+          });
+          if (!sent.upstream.ok || typeof sent.body?.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(sent.body.id)) {
+            throw new Error('Delivery unconfirmed');
+          }
+          const sentAtColumn = kind + '_sent_at', idColumn = kind + '_id';
+          deliveryStage = kind + '_receipt';
+          const marked = await fetchJson(database.base + 'website_appointment_requests?request_id=eq.' + input.requestId
+            + '&select=request_id,' + sentAtColumn + ',' + idColumn, {
+            method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' },
+            body: JSON.stringify({ [sentAtColumn]: now().toISOString(), [idColumn]: sent.body.id }),
+          });
+          const receipt = Array.isArray(marked.body) && marked.body.length === 1 ? marked.body[0] : null;
+          if (!marked.upstream.ok || receipt?.request_id !== input.requestId || receipt[idColumn] !== sent.body.id
+              || typeof receipt[sentAtColumn] !== 'string' || !Number.isFinite(Date.parse(receipt[sentAtColumn]))) {
+            throw new Error('Delivery record unconfirmed');
+          }
+          return true;
+        } catch {
+          try { log({ event: 'website_appointment_failed', stage: deliveryStage, status: 503 }); } catch { /* Best effort. */ }
+          return false;
+        }
+      }));
+      return response(origin, completed.every(Boolean) ? 200 : 202, { ok: true });
     } catch (error) {
       const status = error instanceof RequestError ? error.status : 503;
       if (status === 503) {
