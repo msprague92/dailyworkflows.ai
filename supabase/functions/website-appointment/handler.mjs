@@ -14,8 +14,8 @@ const messages = {
   403: 'Please submit your request from dailyworkflows.ai.',
   405: 'Please use the appointment form to send your request.',
   409: 'This request has changed. Please refresh the page and try again.',
-  429: 'Too many requests. Please wait before trying again, or call (843) 826-9662.',
-  503: "We couldn't send your request just now. Please try again, or call (843) 826-9662.",
+  429: 'Too many requests. Please wait before trying again, or email support@dailyworkflows.ai.',
+  503: "We couldn't send your request just now. Please try again, or email support@dailyworkflows.ai.",
 };
 
 class RequestError extends Error {

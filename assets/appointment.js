@@ -51,7 +51,7 @@
       submit.disabled = false;
       showStatus('');
     } catch {
-      showStatus('The form is temporarily unavailable. Try again or call (843) 826-9662.', 'error');
+      showStatus('The form is temporarily unavailable. Try again or email support@dailyworkflows.ai.', 'error');
       configRetry.hidden = false;
     } finally {
       loadingConfig = false;
@@ -100,8 +100,8 @@
       document.getElementById('appointment-success-title').focus();
     } catch (error) {
       showStatus(error?.name === 'AbortError'
-        ? 'Your request wasn’t confirmed in time. Please try again or call (843) 826-9662.'
-        : 'Your request wasn’t confirmed. Please try again or call (843) 826-9662.', 'error');
+        ? 'Your request wasn’t confirmed in time. Please try again or email support@dailyworkflows.ai.'
+        : 'Your request wasn’t confirmed. Please try again or email support@dailyworkflows.ai.', 'error');
       status.focus();
     } finally {
       pending = false;
