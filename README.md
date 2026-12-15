@@ -32,9 +32,9 @@ Before production publication, reconcile the approved customer installer, onboar
 
 ## Appointment requests
 
-The form posts to the separate Supabase `website-appointment` function. Requests are saved in `public.website_appointment_requests`. A confirmed saved request is accepted even if email is unavailable; notification state stays pending. When Resend is configured, the function also sends to `support@dailyworkflows.ai`. Retries reuse a request ID and Resend idempotency key.
+The form posts to the separate Supabase `website-appointment` function. Requests are saved in `public.website_appointment_requests`, and Resend sends an appointment notification to `support@dailyworkflows.ai`. A confirmed saved request is accepted even if email is unavailable; notification state stays pending. Retries reuse a request ID and Resend idempotency key.
 
-View new requests in the project's Table Editor under `website_appointment_requests`. Email alerts are not configured at initial publication: the live check found no usable sender credentials. Check the request table for follow-up until email delivery is connected. Previously saved requests can be retried with the same request IDs after configuration.
+Resend sending is configured for the verified `dailyworkflows.ai` domain with a domain-restricted, sending-only key stored server-side as `WFA_SUPPORT_RESEND_API_KEY`. A live appointment notification was marked Delivered to `support@dailyworkflows.ai` by Resend on December 15, 2026. View saved requests and pending notifications in the project's Table Editor under `website_appointment_requests`. Previously saved requests can be retried with their original request IDs.
 
 The table has RLS enabled, no anonymous/authenticated access, and a service-only intake RPC that checks global, network, and email rate limits. Request content is validated, website origins are restricted, and raw IP addresses are not stored. The public configuration contains only the endpoint and legacy anon JWT required by the function gateway; service and email keys remain server-side.
 
