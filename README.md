@@ -20,9 +20,9 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 ## Commerce and release handoff
 
-Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. The website does not publish the owner's phone number, plan tiers, prices, inventory caps, billing toggles, or online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
+Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. The public list price is $1,200 per month for Marketplace Autopilot. AI CRM is an optional $400 per month, for $1,600 combined. The website omits the owner’s phone number, private sales terms, tier selectors and online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
 
-Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors contact Workflow AI for pricing and subscription setup. Existing customers retain the welcome-email installer and support paths.
+Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors see list prices and contact Workflow AI for subscription setup. Existing customers retain the welcome-email installer and support paths.
 
 The public Supabase release feed was inspected on December 11, 2026 and still advertised legacy version 0.7.2. It is deliberately not used as the Marketplace Autopilot installer.
 
@@ -46,4 +46,4 @@ Run `node --test tests/appointment-frontend.test.mjs supabase/functions/website-
 
 ## Validation
 
-Validation covers all eight pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, form success/failure states, and the existing customer download handoff. Confirm no plan cards, tier prices, billing toggles, or Stripe purchase links remain. Run JavaScript syntax and `git diff --check` before publishing. Appointment submissions write only to the dedicated request table.
+Validation covers all eight pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, form success/failure states, and the existing customer download handoff. Confirm consistent monthly pricing, visible optional status and no billing toggles or Stripe purchase links. Run JavaScript syntax and `git diff --check` before publishing. Appointment submissions write only to the dedicated request table.

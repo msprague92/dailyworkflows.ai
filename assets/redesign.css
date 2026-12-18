@@ -247,3 +247,33 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .appointment-noscript{margin-top:22px;color:var(--muted)}
 @media(max-width:800px){.appointment-layout{grid-template-columns:1fr;gap:38px}.appointment-help{border-left:0;border-top:1px solid var(--line);padding:28px 0 0;max-width:620px}}
 @media(max-width:480px){.appointment-form .button{width:100%}.appointment-form h2,.appointment-success h2{font-size:1.375rem}}
+
+/* One subscription with an optional CRM service. */
+.pricing-layout{display:grid;grid-template-columns:2fr 3fr;align-items:end;gap:24px clamp(32px,5vw,80px)}
+.pricing-copy p:last-child{color:var(--muted);max-width:26em;margin-top:16px}
+.pricing-sheet{grid-column:2;grid-row:1/3;align-self:center;padding:0 26px;background:var(--surface);border:1px solid #303030;border-radius:10px}
+.pricing-line,.pricing-total{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:23px 0}
+.pricing-line+.pricing-line,.pricing-total{border-top:1px solid #303030}
+.pricing-line div p{margin-top:7px;color:var(--muted);font-size:.9375rem}
+.pricing-optional{display:inline-block;margin-left:6px;vertical-align:middle;letter-spacing:0;font-size:.75rem;line-height:1.6;padding:1px 8px;border-radius:5px;background:#082335;color:#81d3ff}
+.pricing-amount{font-size:1.5rem;font-weight:600;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}
+.pricing-amount span{font-size:.875rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.pricing-total{padding:18px 0;font-weight:500}
+.pricing-total strong{font-weight:600;color:#64c6ff}
+.pricing-contact{margin-top:0;align-self:start}
+@media(max-width:850px){.pricing-layout{grid-template-columns:1fr;gap:23px}.pricing-sheet{grid-column:1;grid-row:2}.pricing-copy p:last-child{max-width:42em}}
+@media(max-width:560px){
+  .pricing-sheet{padding:0 18px}
+  .pricing-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:18px 0}
+  .pricing-line div{display:contents}
+  .pricing-line h3{font-size:1.0625rem}
+  .pricing-line div p{grid-column:1/-1;grid-row:2;margin:0;font-size:.875rem}
+  .pricing-amount{font-size:1.125rem;grid-column:2;grid-row:1;text-align:right}
+  .pricing-amount span{font-size:.75rem}
+  .pricing-total{font-size:.9375rem;gap:8px}
+}
+@media(max-width:410px){
+  .pricing-line{display:flex;flex-direction:column;gap:5px}
+  .pricing-line h3{order:-2}
+  .pricing-line .pricing-amount{order:-1;font-size:1.375rem}
+}
