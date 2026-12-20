@@ -20,7 +20,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 ## Commerce and release handoff
 
-Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. The public list price is $1,200 per month for Marketplace Autopilot. AI CRM is an optional $400 per month, for $1,600 combined. The website omits the owner’s phone number, private sales terms, tier selectors and online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
+Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. The public list price is $1,200 per month for Marketplace Autopilot. Lead Pilot is an optional $400 per month, for $1,600 combined. The website omits the owner’s phone number, private sales terms, tier selectors and online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
 
 Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors see list prices and contact Workflow AI for subscription setup. Existing customers retain the welcome-email installer and support paths.
 
