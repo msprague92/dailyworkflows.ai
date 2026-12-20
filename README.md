@@ -16,7 +16,9 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
 - `/terms.html` and `/privacy.html` — service and privacy information for the connected product.
 
-`assets/redesign.css` uses the current Apex desktop’s black/electric-blue palette and existing local fonts/canonical vector wordmark. Palette source: the installed desktop entrypoint loads `ui/desktop/styles.css`, whose canvas/surface/raised values are `#000000` / `#080808` / `#101010`, with brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source. The design uses restrained typography, simple sections, and no continuous animation. The site uses plain product descriptions. The app preview shows the current installed interface with clearly labeled example dealership data.
+The website follows the user's Vistaprint pamphlet: a black cover and navigation, readable white content, blue accents, Inter body text, and Montserrat headings. `assets/pamphlet.css` applies this direction across the product, appointment, download, setup, and legal pages. Keep public contact email-only; the printed pamphlet's phone numbers are not website contact links. The design uses simple sections and no continuous animation. The app preview uses the pamphlet's 0.9.19 Overview image with clearly labeled example dealership data. Fonts are hosted locally with their accompanying Open Font Licenses.
+
+The installed app's palette remains a separate reference: its desktop entrypoint loads `ui/desktop/styles.css`, with canvas/surface/raised values `#000000` / `#080808` / `#101010`, brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source.
 
 ## Commerce and release handoff
 
