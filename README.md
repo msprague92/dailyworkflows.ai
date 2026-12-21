@@ -11,6 +11,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 - `/` — parent company, designed to grow into multiple industries.
 - `/automotive.html` — automotive industry entry.
 - `/marketplace-autopilot.html` — product capabilities, the current app preview, and appointment/pricing contact links.
+- `/free-audit.html` — request a free, read-only dealership audit using a public website URL, location, and email.
 - `/appointment.html` — dealership name, phone, and email callback request form.
 - `/download.html` — current welcome-email installer handoff.
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
@@ -22,7 +23,7 @@ The installed app's palette remains a separate reference: its desktop entrypoint
 
 ## Commerce and release handoff
 
-Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. The public list price is $1,200 per month for Marketplace Autopilot. Lead Pilot is an optional $400 per month, for $1,600 combined. The website omits the owner’s phone number, private sales terms, tier selectors and online purchase links. Existing Stripe subscriptions and backend license rules are managed separately.
+Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. One Workflow AI offering includes Marketplace Autopilot and Lead Pilot for one dealership location: $799 per month or $7,990 per year prepaid. Annual prepayment gives two months free, saving $1,598 compared with twelve monthly payments. There are no separate Lead Pilot fees or inventory-size pricing tiers. The website omits the owner’s phone number, private sales terms, tier selectors and online purchase links. Subscription setup is sales-assisted; Stripe subscriptions and backend license rules are managed separately.
 
 Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors see list prices and contact Workflow AI for subscription setup. Existing customers retain the welcome-email installer and support paths.
 
@@ -30,7 +31,17 @@ The public Supabase release feed was inspected on December 11, 2026 and still ad
 
 After a release owner verifies a compatible Windows setup executable, set `installerUrl` and `version` in `assets/download-config.json`. The page accepts HTTPS executable links on the configured official Supabase host or the owner's GitHub releases, with version 0.9.13 or later; otherwise it keeps the email/support path. Set only a release URL that has actually been approved and tested. No secret keys belong in this file.
 
-Before production publication, reconcile the approved customer installer, onboarding readiness and delivery, Stripe's older listing-preparation product description, and the factual terms/privacy updates. The existing separate website PR #3 contains an older optional-pilot proposal; this draft reflects the newer full workflow and should be reconciled with that PR rather than blindly merged together.
+Release follow-up includes the approved customer installer, onboarding readiness and delivery, Stripe's older listing-preparation product description, and factual terms/privacy alignment. The separate website PR #3 contains an older posting-pilot proposal; reconcile it with the current full workflow before merging.
+
+## Free dealership audits
+
+Keep `https://dailyworkflows.ai/free-audit.html` stable: it is the dedicated destination for the pamphlet's printed QR code.
+
+The free audit request collects a public dealership website URL, dealership location (such as city and state), and email. Requests are stored separately in the private `public.website_free_audit_requests` table, with rate limits and hashed network metadata rather than raw IP addresses. Resend sends a support notification and a fixed customer receipt using the existing transactional email providers.
+
+The team contacts the dealership by email to arrange a read-only review. Submitting the form does not run an automated scan, grant Facebook access, publish listings, or create a subscription. No purchase, account login, phone number, or account credentials are required to request the audit. The initial review covers public inventory details, prices, photos, and consistency. Any Marketplace comparison requires separately arranged permission and supported platform access. Do not promise results or newly proposed product features.
+
+Apply the free-audit migration before deploying `supabase/functions/website-free-audit/index.ts` with JWT verification enabled. It reuses the existing server-side email settings. HTTP 200 confirms both provider receipts were saved; HTTP 202 confirms the request was saved with mail still pending. Each email has an independent receipt and stable provider key. Replay pending deliveries with the original UUID and unchanged details; check the provider log before retrying a missing receipt after its 24-hour deduplication window. There is no automatic retry worker or automatic audit job. A clearly labeled synthetic website audit test sent only to the owner's support inbox verified intake, both receipts, and replay protection on December 21, 2026; it is not a customer request.
 
 ## Appointment requests
 
@@ -48,4 +59,4 @@ Run `node --test tests/appointment-frontend.test.mjs supabase/functions/website-
 
 ## Validation
 
-Validation covers all eight pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, form success/failure states, and the existing customer download handoff. Confirm consistent monthly pricing, visible optional status and no billing toggles or Stripe purchase links. Run JavaScript syntax and `git diff --check` before publishing. Appointment submissions write only to the dedicated request table.
+Validation covers all nine pages, local assets and anchor targets, desktop/mobile layouts, contact links, mobile navigation, form success/failure states, and the existing customer download handoff. Confirm consistent all-inclusive monthly/annual prepaid pricing, correct annual savings, free audit navigation, and no billing toggles or Stripe purchase links. Run `node --test tests/*.test.mjs supabase/functions/website-appointment/handler.test.mjs supabase/functions/website-free-audit/handler.test.mjs`, JavaScript syntax checks, and `git diff --check` before publishing. Appointment and free audit submissions use separate dedicated request tables. `supabase/tests/free_audit_requests_rollback.sql` checks service-only permissions, receipt state, conflicting replays, and rate boundaries using synthetic records that are rolled back without sending email.
