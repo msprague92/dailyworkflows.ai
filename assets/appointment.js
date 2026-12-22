@@ -68,7 +68,7 @@
   configRetry.addEventListener('click', loadConfig);
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (pending || !config) return;
+    if (pending || !config || form.hidden) return;
     dealership.setCustomValidity(dealership.value.trim() ? '' : 'Enter your dealership name.');
     const phoneDigits = phone.value.replace(/\D/g, '');
     phone.setCustomValidity(phoneDigits.length >= 7 && phoneDigits.length <= 20
@@ -95,6 +95,11 @@
         body: JSON.stringify(body),
       });
       if (!result.response.ok || result.body?.ok !== true) throw new Error('Request not confirmed');
+      if (result.response.status === 202) {
+        // The request is durable even if either email receipt is still pending.
+        const message = document.getElementById('appointment-success-message') || success.querySelector('p');
+        message.textContent = 'Your request is saved. Email may be delayed. No need to submit again. We’ll contact you to arrange a time. For help, email support@dailyworkflows.ai.';
+      }
       form.hidden = true;
       success.hidden = false;
       document.getElementById('appointment-success-title').focus();
@@ -107,7 +112,7 @@
       pending = false;
       fields.disabled = false;
       submit.disabled = false;
-      submit.textContent = 'Request an appointment';
+      submit.textContent = 'Request a demo';
       form.removeAttribute('aria-busy');
     }
   });

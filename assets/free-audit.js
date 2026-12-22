@@ -52,23 +52,35 @@
     location.setCustomValidity('');
     if (!pending && config) showStatus('');
   };
+  function publicWebsite(value) {
+    const input = value.trim();
+    // Accept a bare domain, but never reinterpret another scheme or userinfo as a host.
+    if (!/^(?:https?:\/\/)?[^/?#:@\s]+(?::\d+)?(?:[/?#]|$)/i.test(input)
+        || /[\u0000-\u001f\u007f\u2028\u2029<>\\]|%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(input)) return '';
+    let url;
+    try { url = new URL(/^https?:\/\//i.test(input) ? input : 'https://' + input); }
+    catch { return ''; }
+    const host = url.hostname.replace(/\.$/, '');
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port === '0'
+        || host.length > 253 || !host.includes('.') || /^\d+(?:\.\d+){3}$/.test(host)
+        || /\.(?:localhost|local|localdomain|internal|lan|home|intranet|test|invalid|example|onion|home\.arpa)$/.test(host)
+        || !host.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return '';
+    url.hostname = host;
+    url.hash = '';
+    return url.href.length <= 2048 ? url.href : '';
+  }
   fields.addEventListener('input', edited);
   fields.addEventListener('change', edited);
   configRetry.addEventListener('click', loadConfig);
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (pending || !config) return;
+    if (pending || !config || form.hidden) return;
     location.setCustomValidity(location.value.trim() ? '' : 'Enter your dealership location.');
-    let publicUrl = false;
-    try {
-      const url = new URL(dealerWebsite.value.trim());
-      publicUrl = ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
-        && url.hostname.includes('.') && !url.hostname.endsWith('.localhost') && !/^\d+(?:\.\d+){3}$/.test(url.hostname);
-    } catch { /* The field will explain the required URL. */ }
-    dealerWebsite.setCustomValidity(publicUrl ? '' : 'Enter your public dealership website, starting with https:// or http://.');
+    const publicUrl = publicWebsite(dealerWebsite.value);
+    dealerWebsite.setCustomValidity(publicUrl ? '' : 'Enter a public dealership website such as www.example.com.');
     if (!form.reportValidity()) return;
     requestId ||= crypto.randomUUID();
-    const body = {requestId, dealerWebsite:dealerWebsite.value.trim(), dealershipLocation:location.value.trim(), email:email.value.trim(), website:website.value.trim()};
+    const body = {requestId, dealerWebsite:publicUrl, dealershipLocation:location.value.trim(), email:email.value.trim(), website:website.value.trim()};
     pending = true;
     fields.disabled = true;
     submit.disabled = true;
@@ -82,6 +94,11 @@
         body:JSON.stringify(body),
       });
       if (!result.response.ok || result.body?.ok !== true) throw new Error('Unconfirmed');
+      if (result.response.status === 202) {
+        // The request is durable even if either email receipt is still pending.
+        const message = document.getElementById('audit-success-message') || success.querySelector('p');
+        message.textContent = 'Your audit request is saved. Email may be delayed. No need to submit again. For help, email support@dailyworkflows.ai.';
+      }
       form.hidden = true;
       success.hidden = false;
       document.getElementById('audit-success-title').focus();

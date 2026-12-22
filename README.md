@@ -8,7 +8,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 
 ## Pages
 
-- `/` — parent company, designed to grow into multiple industries.
+- `/` — dealer overview, product preview, pricing and the free audit.
 - `/automotive.html` — automotive industry entry.
 - `/marketplace-autopilot.html` — product capabilities, the current app preview, and appointment/pricing contact links.
 - `/free-audit.html` — request a free, read-only dealership audit using a public website URL, location, and email.
@@ -17,7 +17,7 @@ Run `node tools/preview.mjs` with Node 22 or newer, then open `http://127.0.0.1:
 - `/setup.html` — Windows activation, Facebook connection, and scheduled operation.
 - `/terms.html` and `/privacy.html` — service and privacy information for the connected product.
 
-The website follows the user's Vistaprint pamphlet: a black cover and navigation, readable white content, blue accents, Inter body text, and Montserrat headings. `assets/pamphlet.css` applies this direction across the product, appointment, download, setup, and legal pages. Keep public contact email-only; the printed pamphlet's phone numbers are not website contact links. The design uses simple sections and no continuous animation. The app preview uses the pamphlet's 0.9.19 Overview image with clearly labeled example dealership data. Fonts are hosted locally with their accompanying Open Font Licenses.
+The website follows the user's Vistaprint pamphlet: a black cover and navigation, readable white content, blue accents, Inter body text, and Montserrat headings. `assets/pamphlet.css` and `assets/dealer.css` apply this direction across the product, appointment, download, setup, and legal pages. Keep public contact email-only; the printed pamphlet's phone numbers are not website contact links. The design uses simple sections and no continuous animation. The app preview uses the 0.9.22 dealer interface with fictional Summit Auto records. All four tour views open as ordinary image links without JavaScript. The lot photo is an original generated illustration, not a customer location. The sharing card uses the same illustration. Never substitute private account screenshots, real VINs or buyer information for these public samples. Fonts are hosted locally with their accompanying Open Font Licenses.
 
 The installed app's palette remains a separate reference: its desktop entrypoint loads `ui/desktop/styles.css`, with canvas/surface/raised values `#000000` / `#080808` / `#101010`, brand `#00A8FF`, hover `#2CB8FF`, and highlight `#64C6FF`. The older `ui/theme/night-shift.css` is not the desktop color source.
 
@@ -25,13 +25,19 @@ The installed app's palette remains a separate reference: its desktop entrypoint
 
 Public contact is email-only at support@dailyworkflows.ai. The Appointments & pricing section also links to the callback request form, which collects the customer's phone number for follow-up. One Workflow AI offering includes Marketplace Autopilot and Lead Pilot for one dealership location: the standard price is $1,200 per month. Prepaid annual pricing is available by custom quote; no fixed annual amount or savings promise is published. There are no separate Lead Pilot fees or inventory-size pricing tiers. The website omits the owner’s phone number, private sales terms, tier selectors and online purchase links. Subscription setup is sales-assisted; Stripe subscriptions and backend license rules are managed separately.
 
-Current purchase confirmation promises an access code and installer instructions by email within one business day. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors see list prices and contact Workflow AI for subscription setup. Existing customers retain the welcome-email installer and support paths.
+Subscribers should contact support if their welcome email has not arrived within one business day of payment. Customer provisioning and installer delivery continue through the existing welcome-email process. New visitors see list prices and contact Workflow AI for subscription setup. Existing customers retain the welcome-email installer and support paths.
 
 The public Supabase release feed was inspected on December 11, 2026 and still advertised legacy version 0.7.2. It is deliberately not used as the Marketplace Autopilot installer.
 
 After a release owner verifies a compatible Windows setup executable, set `installerUrl` and `version` in `assets/download-config.json`. The page accepts HTTPS executable links on the configured official Supabase host or the owner's GitHub releases, with version 0.9.13 or later; otherwise it keeps the email/support path. Set only a release URL that has actually been approved and tested. No secret keys belong in this file.
 
 Release follow-up includes the approved customer installer, onboarding readiness and delivery, Stripe's older listing-preparation product description, and factual terms/privacy alignment. The separate website PR #3 contains an older posting-pilot proposal; reconcile it with the current full workflow before merging.
+
+## Dealer website acceptance
+
+Run `node --test tests/*.test.mjs supabase/functions/*/*.test.mjs` with Node 22 or newer. Check the product tour and full-size links on desktop and mobile. Confirm the QR destination still opens the audit form. Use mocked requests for both forms, including a saved request with an email pending (HTTP 202). Check pending support and dealer notices on the existing private intake records before retrying any delivery.
+
+The website takes sales inquiries. It does not provision a dealer, enable billing or activate a PC. Verify the approved customer installer, welcome email and activation path separately. Each location needs a supported inventory source, its own sign-in and a verified CRM destination before relying on the workflow.
 
 ## Free dealership audits
 
