@@ -22,6 +22,25 @@
     });
   }
 
+  // Each link still opens its screenshot if scripting is unavailable.
+  for (const tour of document.querySelectorAll('[data-tour]')) {
+    const options = Array.from(tour.querySelectorAll('[data-screen]'));
+    const screens = options.map(option => tour.querySelector('#screen-' + option.dataset.screen));
+    if (screens.some(screen => !screen)) continue;
+    options.forEach((option, index) => {
+      option.setAttribute('aria-controls', screens[index].id);
+      option.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+        event.preventDefault();
+        options.forEach((item, i) => {
+          screens[i].hidden = i !== index;
+          if (i === index) item.setAttribute('aria-current', 'true');
+          else item.removeAttribute('aria-current');
+        });
+      });
+    });
+  }
+
   // Keep the existing welcome-email handoff until an approved current installer is configured.
   const installer = document.getElementById('installer-download');
   if (installer) {
