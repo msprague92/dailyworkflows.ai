@@ -38,3 +38,40 @@ test('public dealer pages share the correct canonical URL and a branded card', a
     assert.doesNotMatch(page, /marketplace-autopilot-overview\.|Apex Auto/i);
   }
 });
+
+test('the dealer story leads with listing automation, then gives Lead Pilot a separate section', async () => {
+  for (const file of ['index.html', 'automotive.html', 'marketplace-autopilot.html']) {
+    const main = (await source(file)).split('<main id="main">')[1].split('</main>')[0];
+    const hero = main.split('</section>')[0];
+    assert.match(hero, /Marketplace Autopilot/);
+    assert.match(hero, /photos, prices and details/);
+    assert.match(hero, /post each vehicle to <strong>up to 20 eligible Facebook groups<\/strong> selected by AI/);
+    const autopilot = main.split('id="lead-pilot"')[0];
+    assert.match(autopilot, /AI-powered Facebook group posting/);
+    assert.match(autopilot, /titles?\b/);
+    assert.match(autopilot, /groups you’ve joined/);
+    assert.match(autopilot, /lower limit/);
+    assert.match(autopilot, /approval/);
+    assert.doesNotMatch(hero, /CRM|Lead Pilot|shopper/i);
+    assert.match(main.split('id="lead-pilot"')[0], /renewal/i);
+    const [, lead] = main.split('id="lead-pilot"');
+    assert.match(lead, /Lead Pilot · Included in your plan/);
+    assert.match(lead, /connected, supported CRM/);
+    assert.match(lead, /permission/);
+  }
+});
+
+test('the dashboard leads the homepage and the three Lead Pilot examples are self-contained', async () => {
+  const page = await source('index.html');
+  assert.ok(page.split('</section>')[0].includes('src="/assets/img/dealer-overview.webp"'));
+  const examples = page.split('<div class="sample-desk"')[1].split('</section>')[0];
+  assert.doesNotMatch(examples, /<form|<script|type="submit"/);
+  for (const topic of ['visit', 'trade', 'follow']) {
+    assert.ok(examples.includes('for="' + topic + '"'));
+    assert.ok(examples.includes('aria-controls="' + topic + '-example"'));
+    assert.ok(examples.includes('id="' + topic + '-example"'));
+  }
+  assert.equal((examples.match(/<input [^>]*checked/g) || []).length, 1);
+  assert.match(examples, /Contact still needed/);
+  assert.match(examples, /Visit time still open/);
+});
