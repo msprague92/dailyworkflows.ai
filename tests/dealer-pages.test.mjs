@@ -40,18 +40,25 @@ test('public dealer pages share the correct canonical URL and a branded card', a
 });
 
 test('the dealer story leads with listing automation, then gives Lead Pilot a separate section', async () => {
+  let firstList;
   for (const file of ['index.html', 'automotive.html', 'marketplace-autopilot.html']) {
     const main = (await source(file)).split('<main id="main">')[1].split('</main>')[0];
     const hero = main.split('</section>')[0];
     assert.match(hero, /Marketplace Autopilot/);
-    assert.match(hero, /photos, prices and details/);
-    assert.match(hero, /post each vehicle to <strong>up to 20 eligible Facebook groups<\/strong> selected by AI/);
+    assert.match(hero, /Put a vehicle on your website once\. We handle the Marketplace listing, keep the price current and mark it sold when it leaves your inventory\./);
+    assert.doesNotMatch(hero, /Facebook groups|selected by AI/);
     const autopilot = main.split('id="lead-pilot"')[0];
-    assert.match(autopilot, /AI-powered Facebook group posting/);
-    assert.match(autopilot, /titles?\b/);
-    assert.match(autopilot, /groups you’ve joined/);
-    assert.match(autopilot, /lower limit/);
-    assert.match(autopilot, /approval/);
+    const list = autopilot.split('<div class="feature-list">')[1].split('</section>')[0];
+    const features = [...list.matchAll(/<h3>([^<]+)<\/h3><p>([^<]+)<\/p>/g)].map(m => [m[1], m[2]]);
+    assert.deepEqual(features.map(([heading]) => heading), [
+      'Automatic publishing', 'Automatic price updates', 'Marks vehicles sold',
+      'Facebook group posting', 'Automatic renewals'
+    ], file);
+    firstList ??= features;
+    assert.deepEqual(features, firstList, file);
+    assert.match(features[3][1], /AI ranks eligible groups you’ve joined.*titles.*up to 20/);
+    assert.match(list, /lower limit/);
+    assert.match(list, /approval/);
     assert.doesNotMatch(hero, /CRM|Lead Pilot|shopper/i);
     assert.match(main.split('id="lead-pilot"')[0], /renewal/i);
     const [, lead] = main.split('id="lead-pilot"');
