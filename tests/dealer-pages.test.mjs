@@ -34,9 +34,18 @@ test('public dealer pages share the correct canonical URL and a branded card', a
     const url = 'https://dailyworkflows.ai/' + (file === 'index' ? '' : file + '.html');
     assert.ok(page.includes('property="og:url" content="' + url + '"'));
     assert.ok(page.includes('rel="canonical" href="' + url + '"'));
-    assert.ok(page.includes('content="https://dailyworkflows.ai/assets/img/workflow-ai-dealers.jpg"'));
+    assert.ok(page.includes('content="https://dailyworkflows.ai/assets/img/workflow-ai-autopilot.jpg"'));
     assert.doesNotMatch(page, /marketplace-autopilot-overview\.|Apex Auto/i);
   }
+});
+
+test('the dealer cover and shared link preview use Workflow AI artwork', async () => {
+  const hero = (await source('automotive.html')).split('<main id="main">')[1].split('</section>')[0];
+  assert.match(hero, /<img class="orbit-mark" src="\/assets\/img\/workflow-orbit\.svg"[^>]*alt=""/);
+  assert.equal((hero.match(/<img\b/g) ?? []).length, 1);
+  const mark = await source('assets/img/workflow-orbit.svg');
+  assert.doesNotMatch(mark, /<(?:image|script)\b|href="(?!#)/i);
+  assert.ok((await stat(new URL('../assets/img/workflow-ai-autopilot.jpg', import.meta.url))).size > 0);
 });
 
 test('the dealer story leads with listing automation, then gives Lead Pilot a separate section', async () => {
